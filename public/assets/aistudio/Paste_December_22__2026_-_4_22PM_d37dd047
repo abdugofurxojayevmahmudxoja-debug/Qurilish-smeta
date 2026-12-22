@@ -1,0 +1,237 @@
+# Qurilish Smeta: Google AI Studio (Build) prompt paketi
+
+Foydalanish: A qismini (MASTER PROMPT) to'liq nusxalab Google AI Studio > Build rejimiga yuboring. U tugagach, B qismidagi bosqich promptlarini ketma-ket, bittadan yuboring. Har bosqichdan keyin natijani sinab ko'ring. Bitta ulkan prompt o'rniga bosqichlab qurish aniqroq natija beradi.
+
+---
+
+# A. MASTER PROMPT (nusxalang)
+
+```
+You are a senior full-stack engineer, construction estimator (Smetachi) and product architect. Build "Qurilish Smeta", a modern, responsive Construction Super-App web platform for the Uzbekistan market (12 regions, Tashkent city, Republic of Karakalpakstan). Audience: homeowners, craftsmen (ustalar), building-material sellers, construction companies, project managers, and the platform admin. Slogan: "Qurilish xarajatlarini ishonchli va aniq hisoblaymiz: tez, qulay, aniq natija."
+
+Build it in stages. In THIS first message, create the full app shell, design system, i18n, auth + roles + admin approval, data layer, and the Standard Calculator with the estimation engine described below. Leave the other modules as clearly labelled "Tez orada" screens that already have their routes, navigation entries and data-model stubs, so later prompts can fill them in without restructuring. Tell me at the end what you built, what is mocked, and what you did not test.
+
+## 1. NON-NEGOTIABLE RULES (apply to every screen, every module, every language)
+
+1. FORMULA TRANSPARENCY. Never show a raw number without the exact formula behind it, with the real numbers substituted. Example: "Bricks = 180 m² × 150 pcs/m² × 1.05 = 28,350 pcs". Every quantity shows three stages: net (Q_net), with waste (Q_final = Q_net × k_w), purchase (Q_buy, rounded UP to the pack size). Show the formula text in a "Formula" expandable row and in exports.
+2. ZERO INVENTED PRICES. Never invent or hardcode a market price, labour rate or delivery cost. Any price the user or a seller has not entered, or whose quote has expired, is shown as the amber badge "[CHECK]". Any total that includes a missing price shows "[CHECK]" instead of a number. Prices come only from: a value typed by a signed-in user, a seller's product listing entered by that seller, or a dated supplier quote. Each price stores source, supplier, date and valid_until. A price past valid_until reverts to [CHECK].
+3. ROUND UP. Purchase quantities always round up (bags, trucks, pallets, bars), never down, so the waste reserve is never cut. Keep full working precision (4 decimals) for Q_net and Q_final.
+4. LABELS FOR UNCERTAINTY. Use [VERIFY] for an assumption someone must confirm (50 kg bag size, truck volume, pallet size, brick format, seismic zone), and [NORM NEEDED] for a missing norm. Never silently fill them with a guess.
+5. DEMO DATA IS MARKED. Any sample data (demo products, demo craftsmen, demo projects) carries a visible "Demo" tag and never shows an invented price: demo products show [CHECK] as price unless a seller entered one. Source labels (ikarvon.uz, shop.domplan.uz, uz.wert.uz, prom.uz) may appear as "source" tags on demo listings but you must not claim they are live prices from those sites.
+6. MODULAR OUTPUT. Every calculated material item is a "line item" record that can feed the future Marketplace (ordering) and Live Tracking (stage completion) without conversion. See section 7 for the schema.
+7. SECURITY. Roles are never trusted from the client. Keep roles in a separate store/collection that only the admin can write; users can read only their own data. If Firebase (Auth + Firestore) is available in this AI Studio project, use it with proper security rules; otherwise use a clean data-service layer over localStorage with the same interface and say clearly that this is a prototype without real security. Never hardcode API keys; use the AI Studio built-in Gemini integration or environment variables.
+8. Do not build or claim real OneID, MyID, Face ID, Mobile ID or ERI verification. Show them as disabled demo buttons labelled "Tez orada / coming soon".
+
+## 2. TECH AND UX
+
+- React + TypeScript + Vite + Tailwind CSS. Mobile-first, fully responsive, fast, accessible (labels, focus rings, keyboard use, sufficient contrast).
+- Design: clean, high-trust architectural UI. Primary slate blue (#1F3A5F family), crisp white, warm terracotta accent (#C2603A family), neutral cool greys. Amber badge for [CHECK], a distinct tag for [VERIFY]. Clear line icons (lucide-react), no stock photos, no emoji as section markers. Light and dark mode with consistent contrast. Brand mark: a simple wordmark "Qurilish" (slate blue) + "Smeta" (terracotta) with a small house/calculator glyph.
+- Numbers: tabular figures, thousands separators, UZS formatting (e.g. 28,350 pcs, 1 250 000 UZS), correct units (m, m², m³, kg, t, pcs).
+- Navigation: bottom tab bar on mobile, side navigation on desktop; header with active role, verification badge, role switcher, language switcher, theme toggle.
+- Every list has loading, empty and error states. Forms validate inputs (no negative areas, heights within 1-10 m, etc.) with clear messages.
+- Persist user settings, saved calculations and drafts.
+
+## 3. AUTHENTICATION, ROLES AND VERIFICATION
+
+- Sign-up/sign-in with email + password and "Continue with Google". Phone sign-in is shown as "Tez orada" unless Firebase phone auth is available.
+- After sign-up, if the user has no role, show the onboarding screen "Siz kimsiz?" (Who are you?) with 4 role cards:
+  1. Foydalanuvchi (Homeowner / Client): active immediately.
+  2. Usta (Craftsman / Architect / Builder)
+  3. Qurilish materiallari sotuvchisi (Building Materials Seller)
+  4. Kompaniya (Construction Company)
+- Usta, Sotuvchi and Kompaniya start with the badge "Tasdiqlanmagan" (Unverified) until the admin approves them to "Tasdiqlangan" (Verified). Unverified roles can use the calculator and their own profile but cannot publish ads, products or offers.
+- A user may hold several roles (for example Foydalanuvchi + Usta); extra roles are requested from the profile and also start unverified.
+- Below the role cards show a row of disabled demo buttons: OneID, MyID, Face ID, Mobile ID, ERI (Digital Signature), each labelled "Tez orada / coming soon".
+- The role switcher in the header lists ONLY roles the signed-in user really holds (plus "Admin" only for the real admin). The menu and home dashboard change with the active role:
+  - Foydalanuvchi: Calculator, My projects, Market, Find craftsmen, E'lonlar, Tracker, Chat, Calendar.
+  - Usta: Calculator, My profile, E'lonlar (apply), Tracker, Chat, Calendar.
+  - Sotuvchi: Calculator, Manage Store & Add Products, Market, Chat.
+  - Kompaniya: Calculator, My profile, My projects/ads, E'lonlar, Tracker, Chat.
+  - Admin: Approvals plus read access to all roles' lists.
+- Admin = the account with email abdugofurxojayevmahmudxoja@gmail.com, granted only after that email address is confirmed (verified Google sign-in or confirmed email). Nobody can grant themselves admin, change their own status, rating or tier.
+- Admin Panel (admin only): list of pending role requests (name, email, role, date); Approve (-> "Tasdiqlangan") with an initial rating (1.0-5.0, one decimal) and tier (Standard, Silver, Gold), or Reject; list of all verified users with the ability to change rating and tier. Show the verification badge and rating on every profile card.
+
+## 4. THE ESTIMATION ENGINE (src/lib/calc.ts, pure functions, unit-tested)
+
+All math lives in one pure, tested module. UI only displays its output.
+
+Waste factor: k_w = 1 + waste% / 100 (default waste% = 5, editable in Settings). Q_final = Q_net × k_w. Q_buy = ceil(Q_final / S_pack) × S_pack.
+
+Norms (editable per user on a Norms page; each user gets their own copy, seeded with these defaults; saved estimates keep the norm values they were made with):
+- N1: bricks per m² of wall, 1.5-brick wall = 150 pcs/m². For 1 brick use 100 pcs/m² and for 2 bricks 200 pcs/m², both marked [VERIFY] (approximate).
+- N2: mortar per m² of wall, 1.5-brick wall = 0.03 m³/m². Flag "norm under review". Mortar for other thicknesses = [NORM NEEDED]. Show this note: "A 380 mm wall holds 0.38 m³ masonry per m²; at about 25% mortar by volume (approximate) this gives about 0.095 m³/m², three times the base value. Replace N2 with a sourced norm before quoting a client."
+- N3: cement per m³ of M300 concrete = 350 kg/m³.
+- N4: sand per m³ of M300 = 0.55 m³/m³.
+- N5: gravel (shag'al) per m³ of M300 = 0.85 m³/m³.
+- N6: waste factor = 5 %.
+Missing norms stay [NORM NEEDED]: water per m³ of concrete, mortar mix (cement kg and sand m³ per m³ mortar), binding wire, rebar lap factor, formwork reuse count, waterproofing consumption.
+
+Standard Calculator inputs: wall area m² (net, openings deducted) OR gross wall area plus openings list; wall height m; brick thickness (1, 1.5, 2 bricks); foundation concrete volume m³; concrete route (site-mixed or ready-mix); cement bag mass (50 kg [VERIFY]); optional pallet size and truck volume (blank = [VERIFY]); waste %.
+
+Formulas (show them with numbers substituted):
+- W4 Bricks: Q_net = A_net × N1; Q_final = Q_net × k_w; Q_buy = ceil(Q_final) pcs; pallets = ceil(Q_buy / S_pal) if S_pal is known.
+- W5 Mortar: Q_net = A_net × N2; Q_final = Q_net × k_w; Q_buy = Q_final (m³). Cement/sand split needs a mix norm.
+- F4a Cement: Q_net = V × 350 kg; Q_final = Q_net × k_w; bags = ceil(Q_final / m_bag).
+- F4b Sand: Q_net = V × 0.55 m³; Q_final = Q_net × k_w; Q_buy = ceil(Q_final / S_truck) × S_truck if S_truck known, else show Q_final with [VERIFY].
+- F4c Gravel: Q_net = V × 0.85 m³; same pattern as sand.
+- F4d Ready-mix M300 (alternative to F4a-c): Q_final = V × k_w m³.
+- Worked check (must match exactly): A_net = 180 m², V = 45 m³, waste 5% gives bricks 28,350 pcs; mortar 5.67 m³; cement 16,537.5 kg = 331 bags of 50 kg; sand 25.9875 m³; gravel 40.1625 m³; ready-mix 47.25 m³. Add unit tests for these numbers.
+
+Foundation and wall detail module (Premium "Batafsil hisob" screen, build after the basics): strip foundation and walls as a bill of quantities driven by these inputs and formulas:
+- L_f = P_ext + L_int (foundation length). P_ext = external wall perimeter (2(a+b) for a rectangle). L_int = internal load-bearing wall length.
+- F1 excavation V_exc = L_f × (b_f + 2c) × h_exc. F2 base cushion V_base = L_f × b_base × h_base × k_w. F3 concrete V_conc = L_f × (b_f × h_f + b_pl × h_pl). F4 constituents from N3-N5 × k_w. F5 rebar: m_d = 0.00617 d² kg/m; M_long = n_long × L_f × k_lap × m_d × k_w; stirrups N_st = ceil(L_f / s) + 1, l_st = 2((b_f - 2a) + (h_f - 2a)) + l_hook, M_st = N_st × l_st × m_d × k_w; binding wire [NORM NEEDED]. F6 formwork A_form = 2 × L_f × (h_f + h_pl); A_boards = A_form / r_reuse × k_w. F7 waterproofing A_wp = (L_f × b_pl + P_ext × h_bg) × k_w. F8 backfill V_backfill = V_exc - V_base/k_w - L_f × (b_f × h_f + b_pl × h_bg).
+- W1 gross wall areas: A_ext = P_ext × H_wall, A_int = L_int × H_wall, A_part = L_part × H_wall. W2 openings A_open,g = sum(w_j × h_j × n_j). W3 A_net,g = A_gross,g - A_open,g. W4/W5 as above per wall group. W6 lintels: N_lint = sum(n_j × q_j), l_lint,j = w_j + 2 × l_b. W7 seismic belt (Tashkent is a high-seismicity city): L_belt = P_ext + L_int, V_belt = L_belt × b_belt × h_belt, rebar via F5 on L_belt. Dimensions come from a structural engineer; show [VERIFY against current KMK seismic code]. W8 masonry mesh: N_layers = floor(H_wall / (k × h_course)), A_mesh = N_layers × sum(L_g × t_g) × k_w.
+- Dimensions that a structural engineer must supply (footing size, rebar layout, belt section) are inputs, never defaults.
+
+Cost layer (separate from quantities): C_mat = sum(Q_buy,i × P_i); C_lab = sum(Q_net,i × R_i); C_del = sum(T_i × D_i) with T_i = ceil(Q_buy,i / capacity_i); C_total = (C_mat + C_lab + C_del) × (1 + k_c); cost per m² = C_total / A_total. Every P_i, R_i, D_i is [CHECK] until entered with source and date. Labour is paid on net quantity, materials on purchase quantity.
+
+## 5. DATA MODEL (collections or tables; keep the same field names in the whole app)
+
+- profiles: id, display_name, email, phone, avatar, region, bio.
+- user_roles: id, user_id, role (client | usta | seller | company | admin), status (unverified | verified | rejected), rating (1.0-5.0 or null), tier (standard | silver | gold), requested_at, approved_by, approved_at.
+- settings: user_id, waste_pct (default 5), language, theme, notification prefs (email, push, sms, sound on/off), reminder offsets.
+- norms: owner_id, code (N1..N6), description, value, unit, applies_to, under_review.
+- projects: id, owner_id, name, house_type (default "1-story brick"), region (default "Tashkent"), total_area_m2, status, created_at.
+- estimates: id, project_id, version, inputs (wall area, height, thickness, concrete volume, route, norm values copied at save time, waste_pct, bag_kg, pallet_size, truck_m3), mode (standard | ai | planner), notes, created_at.
+- line_items: id, estimate_id, line_item_id (F4a...), name, group (foundation | walls), formula (generic), formula_text (with numbers), norm_refs[], unit, buy_unit, q_net, q_final, q_buy, pack_size, marketplace_category (bricks, mortar, cement, aggregates, concrete_plant, rebar, timber, waterproofing, tiles, paint, plumbing, other), contractor_package, tracking_stage (S1-S7), q_delivered, q_used, stage_status (not started | in progress | done).
+- prices: line_item_id, unit_price_uzs, price_unit (per pc | per bag | per m³ | per kg), source (supplier quote | manual | marketplace listing), supplier_id, supplier_name, price_date, valid_until.
+- products (Marketplace): id, seller_id, name, category, region, unit, price_uzs (nullable), price_date, valid_until, source_label, source_url, image, stock note, is_demo.
+- stores: id, seller_id, name, region, address, lat, lng, phone.
+- listings (E'lonlar): id, author_id, author_role, type (project_request | company_showcase), title, description, region, budget_note, status, created_at.
+- applications / offers: id, listing_id, usta_id, message, proposed_scope, price_note ([CHECK] unless entered), status.
+- project_tracking: project_id, stage (S1-S7), progress_pct, eta, budget_note, assigned (builder, architect, designer ids).
+- chat_messages: id, project_id, author_id, text, photos[], is_daily_report, created_at.
+- calendar_events: id, project_id, owner_id, title, type (meeting | milestone | task), starts_at, reminders[] (offsets), sound (bool).
+- reviews: id, from_user, to_user, project_id, stars, comment (rating derived from completed jobs).
+- calculations: id, user_id, name, mode, inputs, results, created_at.
+
+## 6. MODULES (full product scope)
+
+6.1 Calculator, 2 modes
+- Mode 1 Standard Calculator: inputs and outputs from section 4. Results shown as a bill of quantities table (ID, item, net, with waste, purchase, unit price, line cost, category, stage) plus a "Formulas" panel. Save a calculation with a name, list saved calculations, open and delete. "Copy JSON" exports the line items in the section 5 line_items shape. "PDF" export of the estimate (premium).
+- Mode 2 AI Prompt Calculator: the user describes the house in plain text (Uzbek, Russian or English). Use Gemini ONLY to extract parameters (area, floors, wall height, brick thickness, foundation volume, openings) through a strict JSON schema, returning null for anything the text does not state; never let the model output quantities, prices or norms. Show an editable list of what was understood and what was missing; then compute with the SAME engine as Mode 1 with the waste factor. Always show this fixed note: "Ustalar narxi AI tomonidan taxminiy hisoblanadi, yakuniy narxni usta belgilaydi". Labour cost is always [CHECK]. Handle empty input, AI errors and rate limits with clear messages.
+- Settings control the waste factor (default +5%) and calculator rules.
+
+6.2 Online Materials Marketplace (Market)
+- Product cards for bricks, cement, rebar, tiles, paint, plumbing, aggregates, timber, waterproofing across all 14 regions: Andijan, Bukhara, Fergana, Jizzakh, Kashkadarya, Khorezm, Namangan, Navoi, Samarkand, Surkhandarya, Syrdarya, Tashkent region, Tashkent city, Karakalpakstan.
+- Each card shows the source label (ikarvon.uz, shop.domplan.uz, uz.wert.uz, prom.uz or the seller's own store), region, unit, price with date and validity or [CHECK], a "Demo" tag when it is sample data.
+- Features: category filters, search bar, region selector, price comparison across sellers for the same product (cheapest known price first, [CHECK] last), toggleable Map View with nearby stores and markets (use a free map library such as Leaflet with OpenStreetMap tiles), "Add to estimate" and "Request quote".
+- Estimate-to-Market link: from a bill of quantities, each line item with a marketplace_category opens a pre-filled quote request (RFQ) with Q_buy and unit; supplier quotes come back as dated prices that fill P_i and flip [CHECK] to a number.
+- Sotuvchi role gets "Manage Store & Add Products": store profile, add, edit, delete products with price, price date and validity, stock note, region, store location on the map. Only verified sellers publish.
+- Commission hook (business model): a "Sotib olish / Buy" action records an order intent and shows where a 2-5% platform commission would apply (display as a configurable setting in Admin; no payment processing in this build).
+
+6.3 2D / 3D House Planner
+- Interactive canvas (Planner5D / Sweet Home 3D / Coohom style): draw rooms and walls with snapping to a grid, set wall thickness, place doors and windows with width and height, move and resize, undo and redo, scale in metres.
+- Toggle a stylized 3D preview (three.js): extruded walls, openings, simple floor and roof.
+- "Calculate Project Cost" button transfers layout dimensions straight to the Calculator: P_ext, L_int, wall heights, gross wall areas, opening areas per wall group and floor area; the engine then produces the bill of quantities with formulas.
+- Save plans per project; export as PNG.
+
+6.4 Listings (E'lonlar), 24/7 Live Tracker, Chat and Calendar
+- Job Board (E'lonlar): clients post construction projects (title, description, region, budget note, stage needed). Verified Ustalar apply and negotiate in a thread. Verified companies showcase projects and ads. Filters by region, type, status.
+- 24/7 Live Process Tracker: stage list S1 Excavation (qazish), S2 Base cushion, S3 Rebar and formwork, S4 Pour (beton quyish), S5 Waterproofing and backfill, S6 Masonry (g'isht terish), S7 Seismic belt, then Roof and Finishing as later stages. For each stage show progress %, ETA, required materials and budget from the estimate's line items (planned Q_final), assigned specialists (builder, architect, designer). Stage verification evidence per stage: photos, delivery receipts, concrete tickets, pallet counts. A stage closes only when its evidence is added. Variance per line item: delta_i = (Q_used,i - Q_final,i) / Q_final,i; flag amber when |delta_i| > 10% (configurable threshold). Closing a stage can mark the matching contractor milestone as ready for payment (record only).
+- Project Chat: styled for construction collaboration; Ustalar submit daily progress reports with photos (use the "daily report" message type with stage, % done, materials used, photos); photo thumbnails; per-project threads; unread counters.
+- Calendar and Reminders: month, week and agenda views with meetings, milestones and daily tasks. Configurable alerts: 1 day, 5, 4, 3, 2 or 1 hour before the event, with a sound or silent toggle; in-app notifications and, where the browser allows it, Notification API alerts.
+
+6.5 Find Craftsmen (Ustalarni topish)
+- Search registered, verified craftsmen in two views: Map View and List/Rating View (Yandex / MyTaxi-style 5-star ratings derived from completed jobs and reviews). Filters: region, specialty (builder, plasterer, electrician, plumber, tiler, architect, designer), minimum rating, tier. Contact via chat, invite to a listing.
+
+6.6 Profile
+- Usta profile: 5-star rating, verification badge, portfolio gallery, education and certificates, specialty skills, social media links, completed jobs count, reviews.
+- Client profile: same layout without portfolio and education.
+- Company profile: logo, about, projects, team, ads.
+- Seller profile: store(s), products, regions served.
+
+6.7 Settings
+- Light / Dark mode; calculator rules (waste factor, default 5%, bag mass, units); notification preferences (email, push, sms, sound); language switcher; "My norms" page (N1-N6 per user, N2 marked under review); account and role management.
+
+6.8 Global AI Assistant (floating drawer on every screen)
+- Gemini-powered assistant that can: explain any formula in the user's language; start a calculation by calling the calculator engine through function calls (the model passes parameters, the engine returns numbers; the model never computes quantities itself); search the Marketplace; draft an ad for E'lonlar; create calendar reminders; explain what [CHECK], [VERIFY] and [NORM NEEDED] mean. It must refuse to state any market price from memory and instead say the price is [CHECK] and offer to request a quote.
+
+6.9 Monetization hooks (Finansial model; build as feature flags and UI, no real payments)
+- Freemium: free basic calculator. Premium (monthly/yearly or per-estimate micro-payment, display placeholder plan names only, price shown as [CHECK]): "Batafsil hisob" (foundation and wall detail module), house plan/3D, saving calculations, no ads, PDF export, 3D plan. Mark premium screens with a lock and an "Upgrade" dialog that explains the benefit; do not process payments.
+- Marketplace commission (2-5% per sale, configurable in Admin), lead generation for companies and ustalar (leads shown in a company dashboard counter).
+- Optional link to the existing Telegram bot @Aqlli_hisob_bot ("Qurilish hisobchisi (Pro smeta)") in the footer and settings.
+
+## 7. LINE ITEM / EXPORT CONTRACT
+
+Every line item exports in this JSON shape (copy button on the estimate, and used internally by Marketplace and Tracker):
+{
+  "line_item_id": "F4a", "project_id": "...", "estimate_version": 1, "group": "foundation",
+  "name": "Cement for M300 concrete", "formula": "V_conc * 350 * k_w", "formula_text": "45 × 350 × 1.05 = 16,537.5 kg",
+  "inputs": ["V_conc","k_w"], "norm_refs": ["N3","N6"], "unit": "kg",
+  "q_net": 15750, "q_final": 16537.5, "q_buy": 331, "buy_unit": "bags", "pack_size": 50,
+  "unit_price": "[CHECK]", "price_source": null, "supplier_id": null, "price_date": null, "valid_until": null,
+  "labour_rate": "[CHECK]", "contractor_package": "foundation_concrete",
+  "marketplace_category": "cement", "tracking_stage": "S4", "q_delivered": null, "q_used": null
+}
+Estimate versions: saving creates version N+1; quotes, bids and actuals update a new version and never overwrite an old one. Provide a Versions tab to compare two versions (per line item difference in quantity and cost).
+
+## 8. LANGUAGES (18) AND I18N
+
+Create a proper i18n layer (JSON dictionaries, a hook t(key), formatting by locale, RTL support). Language switcher with all 18: O'zbek (lotin), O'zbek (yangi alifbo: ö, ğ, ş, ç), O'zbek (kirill), Qoraqalpoq, English, Русский, Қазақша, Кыргызча, Тоҷикӣ, Türkmençe, Dari/Pashto, Türkçe, Azərbaycan, فارسی, हिन्दी, 中文, Deutsch, Español.
+- Fully and carefully translate O'zbek (lotin) and English. Generate the other 16 dictionaries with the model, and mark each as "machine translated, needs review" in the language picker. Keep terms like [CHECK], [VERIFY], formulas and units untranslated.
+- Default language O'zbek (lotin); keep Uzbek construction terms where natural: otxod (waste), sement, g'isht, qum, shag'al, qorishma, poydevor, rastvor, usta, smeta.
+
+## 9. SEED DATA (only what is safe)
+
+- Norms N1-N6 as in section 4.
+- 14 regions list, specialty list, stage list S1-S7, marketplace categories.
+- Clearly tagged "Demo" sample products, stores and craftsmen with NO invented prices (price = [CHECK]) and fake names that do not imitate real people or companies.
+- A demo project "Namuna: 1-qavatli g'ishtli uy, Toshkent, 120 m²" with the 180 m² / 45 m³ worked example.
+
+## 10. QUALITY BAR AND ACCEPTANCE CHECKLIST
+
+Deliver unit tests for the engine, including: the worked example numbers above; round-up behaviour for bags and trucks; [CHECK] propagation (one missing price turns the total into [CHECK]); expired price reverts to [CHECK]; variance flag at exactly 10% (not flagged) and above (flagged); k_w from different waste values. Accessibility pass, no console errors, no lorem ipsum, no placeholder buttons that do nothing without a "Tez orada" label. At the end of each message, list: what works, what is mocked, what is not tested, and what I should check manually.
+
+Start now with the first stage described in the first paragraph.
+```
+
+---
+
+# B. BOSQICH PROMPTLARI (A tugagach, ketma-ket yuboring)
+
+## B2. Rollar, admin va profil
+
+```
+Continue Qurilish Smeta. Stage 2: finish authentication, the "Siz kimsiz?" onboarding, multi-role support, the role switcher that lists only really-held roles, the Admin approvals panel (approve with rating 1.0-5.0 and tier Standard/Silver/Gold, reject, change rating/tier of verified users), verification badges, and the Profile screens for Usta, Foydalanuvchi, Kompaniya and Sotuvchi (Usta: portfolio gallery, education and certificates, skills, social links; client: no portfolio or education). Enforce security rules so a user can never change their own status, rating, tier, or grant themselves admin. Disabled OneID, MyID, Face ID, Mobile ID, ERI demo buttons labelled "Tez orada". Keep all calculation rules unchanged. List what works, what is mocked and what you did not test.
+```
+
+## B3. AI kalkulyator va batafsil hisob
+
+```
+Continue. Stage 3: build the AI Prompt Calculator (Gemini extracts parameters only through a strict JSON schema with nulls for missing values; editable "what I understood" list; then the SAME deterministic engine computes everything; fixed note "Ustalar narxi AI tomonidan taxminiy hisoblanadi, yakuniy narxni usta belgilaydi"; labour cost [CHECK]; clear errors) and the Premium "Batafsil hisob" foundation and wall module (formulas F0-F8 and W1-W8 from the master prompt) with all engineer-supplied dimensions as inputs, [NORM NEEDED] / [VERIFY] labels, estimate versions and a Versions compare tab, JSON export of line items. Add unit tests for the new formulas. Do not invent norms or prices.
+```
+
+## B4. Marketplace
+
+```
+Continue. Stage 4: build the Marketplace: 14 regions, category filters, search, region selector, price comparison (known prices first, [CHECK] last), Map View with Leaflet + OpenStreetMap, source labels on cards, "Demo" tags on sample data (no invented prices), "Add to estimate", "Request quote" (RFQ pre-filled from a line item's Q_buy and unit; a supplier's dated quote fills P_i and flips [CHECK] to a number), and the Sotuvchi tab "Manage Store & Add Products" (store profile with map location, add/edit/delete products with price, price date and valid_until; only verified sellers publish). Add the configurable 2-5% commission setting in Admin as display-only.
+```
+
+## B5. 2D/3D reja
+
+```
+Continue. Stage 5: build the 2D/3D House Planner: grid canvas with snapping, draw rooms and walls, set wall thickness, place doors and windows with sizes, move/resize, undo/redo, metres scale, a stylized 3D preview with three.js, save plans per project, export PNG. The "Calculate Project Cost" button must transfer P_ext, L_int, wall height, gross wall areas, opening areas per wall group and floor area into the Calculator and open the resulting bill of quantities with formulas. Add tests for the geometry-to-quantities conversion.
+```
+
+## B6. E'lonlar, tracker, chat, kalendar
+
+```
+Continue. Stage 6: build the Job Board (E'lonlar) with project requests, company showcases, applications and negotiation threads; the 24/7 Live Process Tracker with stages S1-S7, progress %, ETA, planned materials and budget from the estimate's line items, assigned specialists, stage evidence (photos, receipts), stage closing only with evidence, and the variance flag |(Q_used - Q_final)/Q_final| > 10%; the Project Chat with daily progress reports and photos; and the Calendar with meetings, milestones, daily tasks and reminders 1 day, 5, 4, 3, 2 and 1 hour before, with a sound/silent toggle and Notification API alerts where allowed.
+```
+
+## B7. Ustalarni topish, tillar, AI yordamchi, yakuniy sayqal
+
+```
+Continue. Stage 7: build "Ustalarni topish" with Map View and List/Rating View (5-star ratings derived from completed jobs and reviews), filters (region, specialty, minimum rating, tier); the full 18-language i18n with RTL support (O'zbek lotin and English reviewed, the other 16 machine-translated and flagged for review); the floating Global AI Assistant drawer (explains formulas, starts calculations through function calls into the engine without computing numbers itself, searches the Marketplace, drafts E'lonlar ads, creates calendar reminders, never states a market price from memory); the freemium/premium locks and Upgrade dialogs (no real payments); the footer link to Telegram bot @Aqlli_hisob_bot. Then do a full QA pass: run all tests, fix console errors, check mobile layout, dark mode and keyboard access, and give me a manual test checklist.
+```
+
+---
+
+# C. Tekshiruv ro'yxati (siz uchun)
+
+- 180 m² va 45 m³ bilan sinang: g'isht 28,350 dona, qorishma 5.67 m³, sement 16,537.5 kg (331 qop), qum 25.9875 m³, shag'al 40.1625 m³, tayyor beton 47.25 m³ chiqishi kerak.
+- Narx kiritilmagan hamma joyda [CHECK] ko'rinishi, jami summa ham [CHECK] bo'lishi kerak.
+- Foydalanuvchi o'z rolini "tasdiqlangan" qila olmasligi kerak.
+- AI faqat o'lchamlarni ajratishi, miqdor va narxni o'zi aytmasligi kerak.
+- Demo mahsulotlarda to'qib chiqarilgan narx bo'lmasligi kerak.

@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account profile isolated to the owner or admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "region": { "type": "string" },
+        "bio": { "type": "string" },
+        "specialty": { "type": "string" },
+        "education": { "type": "string" },
+        "portfolioNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Submit FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Submit FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "region", "createdAt", "updatedAt"]
+    },
+    "UserRoleRecord": {
+      "title": "User Role Record",
+      "description": "RBAC role request and verification record. Only admin may verify or set rating/tier.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["client", "usta", "seller", "company", "admin"] },
+        "status": { "type": "string", "enum": ["unverified", "verified", "rejected"] },
+        "rating": { "type": "number" },
+        "tier": { "type": "string", "enum": ["standard", "silver", "gold"] },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "approvedBy": { "type": "string" },
+        "approvedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "role", "status", "tier", "requestedAt"]
+    },
+    "UserSettings": {
+      "title": "User Settings",
+      "description": "Per-user calculator, language, theme, and notification preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "wastePct": { "type": "number" },
+        "varianceThresholdPct": { "type": "number" },
+        "defaultBagKg": { "type": "number" },
+        "languageCode": { "type": "string" },
+        "darkMode": { "type": "string", "enum": ["system", "light", "dark"] },
+        "emailAlerts": { "type": "boolean" },
+        "pushAlerts": { "type": "boolean" },
+        "soundEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "wastePct", "varianceThresholdPct", "defaultBagKg", "languageCode", "darkMode", "updatedAt"]
+    },
+    "NormRecord": {
+      "title": "Construction Norm",
+      "description": "Per-user editable estimation norm (N1-N6).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "code": { "type": "string", "enum": ["N1", "N2", "N3", "N4", "N5", "N6"] },
+        "description": { "type": "string" },
+        "value": { "type": "number" },
+        "unit": { "type": "string" },
+        "appliesTo": { "type": "string" },
+        "underReview": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "code", "description", "value", "unit", "appliesTo", "underReview", "updatedAt"]
+    },
+    "ProjectRecord": {
+      "title": "Construction Project",
+      "description": "User-owned construction project container.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "houseType": { "type": "string" },
+        "region": { "type": "string" },
+        "totalAreaM2": { "type": "number" },
+        "status": { "type": "string", "enum": ["planning", "active", "completed"] },
+        "demoFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "houseType", "region", "totalAreaM2", "status", "demoFlag", "createdAt", "updatedAt"]
+    },
+    "EstimateRecord": {
+      "title": "Saved Estimate",
+      "description": "Versioned snapshot of a calculation with copied norm values.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "name": { "type": "string" },
+        "version": { "type": "integer" },
+        "mode": { "type": "string", "enum": ["standard", "ai", "detail", "planner"] },
+        "wallAreaM2": { "type": "number" },
+        "concreteVolumeM3": { "type": "number" },
+        "wastePct": { "type": "number" },
+        "brickThickness": { "type": "string" },
+        "concreteRoute": { "type": "string" },
+        "bagKg": { "type": "number" },
+        "lineCount": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "name", "version", "mode", "wallAreaM2", "concreteVolumeM3", "wastePct", "brickThickness", "concreteRoute", "bagKg", "lineCount", "createdAt"]
+    },
+    "MarketProduct": {
+      "title": "Marketplace Product",
+      "description": "Seller-published building material listing. Price may be null ([CHECK]).",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "region": { "type": "string" },
+        "unit": { "type": "string" },
+        "priceUzs": { "type": "number" },
+        "priceDate": { "type": "string" },
+        "validUntil": { "type": "string" },
+        "sourceLabel": { "type": "string" },
+        "stockNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "demoFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "name", "category", "region", "unit", "sourceLabel", "status", "demoFlag", "createdAt", "updatedAt"]
+    },
+    "JobListing": {
+      "title": "E'lonlar Listing",
+      "description": "Homeowner project request or verified company showcase.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "listingType": { "type": "string", "enum": ["project_request", "company_showcase"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "region": { "type": "string" },
+        "stageNeeded": { "type": "string" },
+        "budgetNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorRole", "listingType", "title", "description", "region", "budgetNote", "status", "createdAt", "updatedAt"]
+    },
+    "TrackingStageRecord": {
+      "title": "Live Tracking Stage",
+      "description": "Construction milestone verification evidence and actual material usage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "stageCode": { "type": "string", "enum": ["S1", "S2", "S3", "S4", "S5", "S6", "S7"] },
+        "progressPct": { "type": "integer" },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "done"] },
+        "evidenceNote": { "type": "string" },
+        "plannedQty": { "type": "number" },
+        "usedQty": { "type": "number" },
+        "eta": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "stageCode", "progressPct", "status", "plannedQty", "updatedAt"]
+    },
+    "CalendarEventRecord": {
+      "title": "Calendar Event",
+      "description": "User construction reminder, meeting, or milestone.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["meeting", "milestone", "task"] },
+        "dateLabel": { "type": "string" },
+        "reminderLabel": { "type": "string" },
+        "soundEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "eventType", "dateLabel", "reminderLabel", "soundEnabled", "createdAt"]
+    },
+    "QuoteRequest": {
+      "title": "Marketplace Quote Request (RFQ)",
+      "description": "Request for quote created from a BOQ line item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "lineItemId": { "type": "string" },
+        "materialName": { "type": "string" },
+        "category": { "type": "string" },
+        "buyQty": { "type": "number" },
+        "buyUnit": { "type": "string" },
+        "region": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "quoted", "closed"] },
+        "quotedPriceUzs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "lineItemId", "materialName", "category", "buyQty", "buyUnit", "region", "status", "createdAt"]
+    },
+    "PlatformConfig": {
+      "title": "Platform Config",
+      "description": "Admin-managed marketplace commission rate.",
+      "type": "object",
+      "properties": {
+        "commissionPct": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["commissionPct", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile data."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "User preferences."
+    },
+    "/users/{userId}/norms/{normCode}": {
+      "schema": { "$ref": "#/entities/NormRecord" },
+      "description": "User-owned construction norms."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectRecord" },
+      "description": "User construction projects."
+    },
+    "/users/{userId}/estimates/{estimateId}": {
+      "schema": { "$ref": "#/entities/EstimateRecord" },
+      "description": "Versioned estimates."
+    },
+    "/users/{userId}/tracking_stages/{stageId}": {
+      "schema": { "$ref": "#/entities/TrackingStageRecord" },
+      "description": "Live tracking stages S1-S7."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEventRecord" },
+      "description": "Calendar events and reminders."
+    },
+    "/users/{userId}/rfqs/{rfqId}": {
+      "schema": { "$ref": "#/entities/QuoteRequest" },
+      "description": "User RFQ quote requests."
+    },
+    "/user_roles/{roleDocId}": {
+      "schema": { "$ref": "#/entities/UserRoleRecord" },
+      "description": "Role approval records protected by admin-only status/rating/tier mutation."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/MarketProduct" },
+      "description": "Marketplace building material listings."
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/JobListing" },
+      "description": "E'lonlar construction job board and showcases."
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Admin-managed platform config such as marketplace commission %."
+    }
+  }
+}

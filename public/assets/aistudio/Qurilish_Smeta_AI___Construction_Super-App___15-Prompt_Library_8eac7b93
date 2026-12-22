@@ -1,0 +1,41 @@
+﻿Qurilish Smeta AI & Construction Super-App — 15-Prompt Library
+Project Overview: AI-powered construction estimation platform evolving into a full Construction Super-App (AI Smeta, House Project & Design Generator, Homeowner/Contractor Classifieds, Live Construction Tracking, and Integrated Materials Marketplace with brand partnerships).
+Global Rules Applied Across All Prompts:
+* Always show the exact mathematical formula behind every number.
+* Never invent current market prices, contractor rates, or delivery timelines — mark unknown facts as [CHECK].
+* Keep all customizable inputs in [BRACKETS].
+Module 1: AI Construction Estimator (Smeta & Material Calculation)
+Prompt 1: Master Estimation Structure & Workflow Plan
+Purpose: Generate a complete structural framework before calculating numbers. Prompt: Act as a Senior Construction Estimator (Smetachi). Create a structured Bill of Quantities (BOQ) and estimation framework for a [HOUSE_TYPE: e.g., 1-story brick house] with a total area of [TOTAL_AREA: e.g., 120 m²] in [REGION: e.g., Tashkent]. Include sections for Foundation, Walls, Roof, and Finishing, plus how each stage links to material ordering and progress tracking. Do not calculate numbers yet — build the framework only.
+Prompt 2: Brickwork & Mortar Material Calculator
+Purpose: Calculate exact brick and mortar volumes with waste factors. Prompt: Using standard construction norms (1 m² of 1.5-thickness brickwork = 150 bricks + 0.03 m³ mortar), calculate the exact material quantities for [WALL_AREA: e.g., 180 m²] of brickwork. Apply a [WASTE_PERCENTAGE: e.g., 5%] waste factor. Show the exact formula behind every number and mark current unit prices as [CHECK].
+Prompt 3: Concrete Mix & Foundation Calculator
+Purpose: Break down concrete volume into raw ingredients (cement, sand, gravel). Prompt: Calculate the raw materials required for [CONCRETE_VOLUME: e.g., 45 m³] of [CONCRETE_GRADE: e.g., M300] concrete using the norm: 350 kg cement + 0.55 m³ sand + 0.85 m³ gravel per 1 m³. Add a [WASTE_PERCENTAGE: e.g., 5%] safety buffer. Display every formula clearly and tag unknown supplier prices as [CHECK].
+Prompt 4: Rebar (Armatura) & Reinforcement Calculator
+Purpose: Estimate steel reinforcement weight and length for foundations/columns. Prompt: Estimate the steel reinforcement ([REBAR_DIAMETER: e.g., 12 mm]) needed for [STRUCTURAL_ELEMENT: e.g., strip foundation of 60 linear meters] with [NUM_RODS: e.g., 4 longitudinal rods] and stirrups every [STIRRUP_SPACING: e.g., 25 cm]. Show length-to-weight conversion formulas (kg/m) and mark market steel prices as [CHECK].
+Prompt 5: Self-Critique & Formula Audit (Verification Guardrail)
+Purpose: Force AI to verify its own calculations against project rules. Prompt: Review and critique your previous estimation output strictly against these rules: (1) Is there an explicit mathematical formula shown behind every single number? (2) Are all unknown prices tagged as [CHECK] with zero guessed figures? (3) Was the [WASTE_PERCENTAGE: e.g., 5%] waste rule applied accurately? List any violations and provide a corrected final table.
+Module 2: AI House Project & Design Generator
+Prompt 6: Architectural Floor Plan & Room Zoning Brief
+Purpose: Generate functional room layouts based on plot size and family needs. Prompt: Act as a Residential Architect. Propose an optimal floor plan and room zoning layout for a [PLOT_SIZE: e.g., 4 sotix (400 m²)] plot in [REGION: e.g., Uzbekistan] for a family of [FAMILY_SIZE: e.g., 5 people]. Specify room dimensions (m²), natural lighting orientation, and wet-zone (kitchen/bathroom) placement. Mark local municipal setback regulations as [CHECK].
+Prompt 7: Interior & Exterior Design Concept + Finishing Material List
+Purpose: Translate visual design preferences into actionable finishing materials. Prompt: Create an interior and facade design concept in [DESIGN_STYLE: e.g., Modern Minimalist] for a [ROOM_OR_HOUSE: e.g., 35 m² living room] with a target budget tier of [BUDGET_TIER: e.g., Medium]. Output a structured list of required finishing materials (flooring, wall paint/plaster, lighting, facade cladding) ready to be imported into our AI Smeta module. Mark exact brand prices as [CHECK].
+Module 3: Homeowner & Contractor Classifieds (Usta va Uy Egalari E'lonlari)
+Prompt 8: Structured Job Posting Generator for Homeowners
+Purpose: Help homeowners post clear, accurate job ads for contractors. Prompt: Draft a clear, professional job listing for a homeowner looking to hire [TRADE_SPECIALTY: e.g., bricklayers / roofers] in [CITY_DISTRICT: e.g., Chilonzor, Tashkent]. Include scope of work ([WORK_VOLUME: e.g., 180 m² wall]), required start date ([START_DATE]), material availability ([MATERIALS_PROVIDED: Yes/No]), and quality expectations. Leave rate/salary fields as [CHECK — Negotiable].
+Prompt 9: Contractor Profile & Service Portfolio Optimizer
+Purpose: Help skilled craftsmen (ustalar) create trustworthy profiles. Prompt: Create a structured service profile for a construction specialist/team in [SPECIALTY: e.g., electrical & plumbing installation] with [YEARS_EXPERIENCE: e.g., 8 years] of experience in [CITY: e.g., Tashkent]. Highlight core services, safety standards, warranty terms ([WARRANTY_PERIOD]), and typical unit pricing placeholders marked as [CHECK].
+Prompt 10: Contractor Bid Comparison & Red-Flag Analyzer
+Purpose: Help homeowners compare multiple contractor quotes objectively. Prompt: Compare the following contractor bids for [PROJECT_SCOPE: e.g., 120 m² roof installation]: [PASTE_BIDS_HERE]. Evaluate each bid based on completeness, hidden exclusions (e.g., scaffolding, waste removal), timeline realism, and price variance against our baseline estimate. Highlight missing cost items as [CHECK].
+Module 4: Live Construction Progress Tracking (Online / Live Process)
+Prompt 11: Stage-by-Stage Construction Milestone Schedule
+Purpose: Break a project into trackable live milestones for online monitoring. Prompt: Build a sequential construction milestone tracker for [PROJECT_TYPE: e.g., 1-story turnkey house] over [ESTIMATED_DURATION: e.g., 4 months]. For each stage (Foundation, Framing/Walls, Roofing, MEP, Finishing), define: (1) Entry criteria, (2) Daily photo/video verification requirements for Live Tracking, and (3) Sign-off checklist before releasing the next stage payment.
+Prompt 12: Daily Site Log & Photo/Video Progress Summary
+Purpose: Summarize daily site updates into an executive report for the homeowner. Prompt: Summarize today's site update for [PROJECT_NAME] based on these field notes and media logs: [PASTE_SITE_NOTES_AND_PHOTO_CAPTIONS]. Highlight completed tasks, materials consumed today, weather/site delays, and any deviations from the Smeta plan. Flag unverified quantities as [CHECK].
+Module 5: Integrated Materials Marketplace (Brand Partnerships)
+Prompt 13: Smeta-to-Marketplace Shopping Cart Mapper
+Purpose: Convert calculated Smeta materials into standardized marketplace SKUs. Prompt: Convert the following Bill of Quantities ([PASTE_SMETA_TABLE]) into a standardized Marketplace Order Request. Group items by category (Cement & Aggregates, Masonry, Steel, Finishing), convert raw volumes into commercial packaging units (e.g., 50 kg cement bags, pallets of bricks) showing exact conversion formulas, and mark live brand SKU prices as [CHECK].
+Prompt 14: Brand Supplier Product Description & Spec Sheet
+Purpose: Standardize partner brand listings in the marketplace. Prompt: Write a standardized technical product card for our marketplace partner [BRAND_NAME] selling [PRODUCT_NAME: e.g., Portland Cement M400 50kg]. Include technical specifications, recommended application norms (e.g., consumption per m² or m³), packaging size, and delivery/stock placeholders marked as [CHECK].
+Prompt 15: Multi-Vendor Quote & Delivery Optimizer
+Purpose: Compare brand suppliers on total landed cost (material + delivery). Prompt: Analyze supplier offers for [MATERIAL_ORDER_LIST] to be delivered to [SITE_LOCATION: e.g., Tashkent, Sergeli]. Calculate total landed cost (Unit Price × Quantity + Delivery Fee) using explicit formulas for each supplier ([SUPPLIER_A_DATA], [SUPPLIER_B_DATA]). Mark any missing delivery rates or bulk discounts as [CHECK] and recommend the optimal split order.

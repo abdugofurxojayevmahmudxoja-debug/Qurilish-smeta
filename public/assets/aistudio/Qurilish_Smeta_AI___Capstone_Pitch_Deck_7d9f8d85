@@ -1,0 +1,106 @@
+HUMAN-AI CAPSTONE DEFENCE • 5-MIN PITCH
+Qurilish Smeta AI
+Formula-backed construction estimation powering a unified Super-App ecosystem
+
+01 • THE PROBLEM (30S)
+Opaque Estimates & Fragmented Builds
+Guesswork Smeta
+Hidden math causes costly material waste.
+Unverified Hiring
+Homeowners lack trusted contractor benchmarks.
+Blind Site Progress
+Zero live tracking across build stages.
+
+CORE ARCHITECTURE PRINCIPLE
+Zero Unverified Numbers
+100%
+Formula-Backed Calculations
+Every unknown market price strictly tagged [CHECK]
+
+02 • WORKFLOW & CONTROL POINTS (1 MIN)
+3-Step Prompt Chain With Guardrails
+PROMPT 01
+Structure Plan
+Builds BOQ framework without guessing numbers.
+PROMPT 02 + CP1
+Norm Calculation
+Applies +5% waste and [CHECK] tags.
+PROMPT 03 + CP2
+Self-Critique Audit
+Verifies all formulas against project rules.
+
+03 • LIVE PROJECT DEMO (2 MIN)
+Claude Project & Knowledge Base
+Role & Hard Guardrails
+Senior Smetachi persona with strict anti-hallucination rules.
+Knowledge File (qurilish_baza.txt)
+Verified brick, M300 concrete, and +5% waste norms.
+15-Prompt Google Docs Library
+Reusable [bracket] templates across 5 app modules.
+
+Material Item
+Exact Formula (+5% Waste)
+Final Quantity
+Market Price
+Standard Bricks (180 m²)
+180 × 150 × 1.05
+28,350 pcs
+[CHECK]
+Masonry Mortar
+180 × 0.03 × 1.05
+5.67 m³
+[CHECK]
+Cement M300 (45 m³)
+45 × 350 kg × 1.05
+16,537.5 kg
+[CHECK]
+Sand & Gravel Mix
+45 × (0.55 + 0.85) × 1.05
+25.99 m³ / 40.16 m³
+[CHECK]
+LIVE ARTIFACT OUTPUT • 120 M² BRICK HOUSE
+Verified Material Bill of Quantities
+
+04 • VERIFICATION & ETHICS (1 MIN)
+Audit Methods & Financial Safety
+Week-3 Recalculation
+Ethical Guardrails
+•
+Manual Audit: Cross-checked every brick and concrete norm.
+•
+Error Catch: Tightened rounding and [CHECK] tag placement.
+•
+Traceability: Every total links back to base formula.
+•
+Zero Price Guessing: Prevents costly supplier order errors.
+•
+Human-in-the-Loop: Requires user sign-off at control points.
+•
+Full Transparency: Protects homeowners and contractors equally.
+
+05 • WHAT NEXT (30S) • SUPER-APP VISION
+Four Integrated Growth Modules
+1. AI House Design & Floor Plans
+Automated room zoning and architectural briefs.
+2. Contractor & Owner Classifieds
+Verified job listings and bid comparisons.
+3. Live Construction Tracking
+Real-time milestone photos and stage sign-offs.
+4. Integrated Brand Marketplace
+Direct Smeta-to-cart ordering with partner brands.
+
+TASK 2.1 • PERSONAL AI SKILLS MAP
+Next 6 Months Execution Targets
+SHNQ
+Automated Norm Check
+Cross-check estimates against regional building standards.
+API
+Live Supplier Feeds
+Connect Smeta outputs directly to brand prices.
+CAD
+Floor-Plan Parsing
+Extract wall and concrete volumes from drawings.
+
+THANK YOU • READY FOR PEER FEEDBACK
+Questions & Capstone Review
+Qurilish Smeta AI — Transparent math, verified norms, and a connected construction ecosystem.

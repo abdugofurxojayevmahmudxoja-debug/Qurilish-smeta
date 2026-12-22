@@ -1,0 +1,6 @@
+{
+  "name": "Qurilish Smeta",
+  "description": "Formula-backed construction cost estimator and super-app for Uzbekistan with AI parameter extraction, verified norms, and transparent [CHECK] pricing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

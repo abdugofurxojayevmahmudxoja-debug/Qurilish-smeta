@@ -1,0 +1,408 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'abdugofurxojayevmahmudxoja@gmail.com' &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    // 3. Entity validation helpers
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+             isOptionalString(data, 'email', 160) &&
+             isOptionalString(data, 'phone', 40) &&
+             isOptionalString(data, 'bio', 600) &&
+             isOptionalString(data, 'specialty', 120) &&
+             isOptionalString(data, 'education', 300) &&
+             isOptionalString(data, 'portfolioNote', 600) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRoleRecord(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             isOptionalString(data, 'email', 160) &&
+             data.role in ['client', 'usta', 'seller', 'company'] &&
+             data.status in ['unverified', 'verified', 'rejected'] &&
+             isOptionalNumber(data, 'rating', 1.0, 5.0) &&
+             data.tier in ['standard', 'silver', 'gold'] &&
+             isValidTimestamp(data.requestedAt) &&
+             isOptionalString(data, 'approvedBy', 128) &&
+             (!('approvedAt' in data) || isValidTimestamp(data.approvedAt));
+    }
+
+    function isValidSettings(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.wastePct is number && data.wastePct >= 0 && data.wastePct <= 50 &&
+             data.varianceThresholdPct is number && data.varianceThresholdPct >= 1 && data.varianceThresholdPct <= 50 &&
+             data.defaultBagKg is number && data.defaultBagKg >= 10 && data.defaultBagKg <= 100 &&
+             data.languageCode is string && data.languageCode.size() >= 2 && data.languageCode.size() <= 16 &&
+             data.darkMode in ['system', 'light', 'dark'] &&
+             (!('emailAlerts' in data) || data.emailAlerts is bool) &&
+             (!('pushAlerts' in data) || data.pushAlerts is bool) &&
+             (!('soundEnabled' in data) || data.soundEnabled is bool) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNorm(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.code in ['N1', 'N2', 'N3', 'N4', 'N5', 'N6'] &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 300 &&
+             data.value is number && data.value >= 0 && data.value <= 100000 &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+             data.appliesTo is string && data.appliesTo.size() >= 1 && data.appliesTo.size() <= 120 &&
+             data.underReview is bool &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProject(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             data.houseType is string && data.houseType.size() >= 1 && data.houseType.size() <= 100 &&
+             data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+             data.totalAreaM2 is number && data.totalAreaM2 > 0 && data.totalAreaM2 <= 100000 &&
+             data.status in ['planning', 'active', 'completed'] &&
+             data.demoFlag is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEstimate(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             data.version is int && data.version >= 1 && data.version <= 10000 &&
+             data.mode in ['standard', 'ai', 'detail', 'planner'] &&
+             data.wallAreaM2 is number && data.wallAreaM2 >= 0 && data.wallAreaM2 <= 1000000 &&
+             data.concreteVolumeM3 is number && data.concreteVolumeM3 >= 0 && data.concreteVolumeM3 <= 1000000 &&
+             data.wastePct is number && data.wastePct >= 0 && data.wastePct <= 50 &&
+             data.brickThickness is string && data.brickThickness.size() >= 1 && data.brickThickness.size() <= 20 &&
+             data.concreteRoute is string && data.concreteRoute.size() >= 1 && data.concreteRoute.size() <= 30 &&
+             data.bagKg is number && data.bagKg >= 10 && data.bagKg <= 100 &&
+             data.lineCount is int && data.lineCount >= 0 && data.lineCount <= 200 &&
+             isOptionalString(data, 'notes', 500) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidProduct(data) {
+      return data.sellerId is string && data.sellerId.size() <= 128 &&
+             data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 120 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+             isOptionalNumber(data, 'priceUzs', 0, 100000000000) &&
+             isOptionalString(data, 'priceDate', 40) &&
+             isOptionalString(data, 'validUntil', 40) &&
+             data.sourceLabel is string && data.sourceLabel.size() >= 1 && data.sourceLabel.size() <= 100 &&
+             isOptionalString(data, 'stockNote', 200) &&
+             data.status in ['active', 'paused'] &&
+             data.demoFlag is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidListing(data) {
+      return data.authorId is string && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+             data.authorRole is string && data.authorRole.size() >= 1 && data.authorRole.size() <= 30 &&
+             data.listingType in ['project_request', 'company_showcase'] &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 160 &&
+             data.description is string && data.description.size() >= 5 && data.description.size() <= 2000 &&
+             data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+             isOptionalString(data, 'stageNeeded', 80) &&
+             data.budgetNote is string && data.budgetNote.size() >= 1 && data.budgetNote.size() <= 120 &&
+             data.status in ['open', 'closed'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTrackingStage(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128 &&
+             data.stageCode in ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'] &&
+             data.progressPct is int && data.progressPct >= 0 && data.progressPct <= 100 &&
+             data.status in ['not_started', 'in_progress', 'done'] &&
+             isOptionalString(data, 'evidenceNote', 500) &&
+             data.plannedQty is number && data.plannedQty >= 0 && data.plannedQty <= 10000000 &&
+             isOptionalNumber(data, 'usedQty', 0, 10000000) &&
+             isOptionalString(data, 'eta', 60) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCalendarEvent(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.eventType in ['meeting', 'milestone', 'task'] &&
+             data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 60 &&
+             data.reminderLabel is string && data.reminderLabel.size() >= 1 && data.reminderLabel.size() <= 60 &&
+             data.soundEnabled is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidRfq(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.lineItemId is string && data.lineItemId.size() >= 1 && data.lineItemId.size() <= 40 &&
+             data.materialName is string && data.materialName.size() >= 1 && data.materialName.size() <= 160 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.buyQty is number && data.buyQty >= 0 && data.buyQty <= 10000000 &&
+             data.buyUnit is string && data.buyUnit.size() >= 1 && data.buyUnit.size() <= 40 &&
+             data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+             data.status in ['open', 'quoted', 'closed'] &&
+             isOptionalNumber(data, 'quotedPriceUzs', 0, 100000000000) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidPlatformConfig(data) {
+      return data.commissionPct is number && data.commissionPct >= 2.0 && data.commissionPct <= 5.0 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 4. Admins lookup collection (never client-writable)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list, create, update, delete: if false;
+    }
+
+    // 5. Private user-scoped data
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'region', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'phone', 'region', 'bio', 'specialty', 'education', 'portfolioNote', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+      allow update: if isValidId(userId) && isValidUserProfile(incoming()) && isOwner(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'phone', 'region', 'bio', 'specialty', 'education', 'portfolioNote', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /settings/{settingId} {
+        allow get: if isValidId(userId) && isValidId(settingId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(settingId) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'wastePct', 'varianceThresholdPct', 'defaultBagKg', 'languageCode', 'darkMode', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'wastePct', 'varianceThresholdPct', 'defaultBagKg', 'languageCode', 'darkMode', 'emailAlerts', 'pushAlerts', 'soundEnabled', 'updatedAt']) &&
+                         isValidSettings(incoming());
+        allow update: if isValidId(userId) && isValidId(settingId) && isValidSettings(incoming()) && isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['wastePct', 'varianceThresholdPct', 'defaultBagKg', 'languageCode', 'darkMode', 'emailAlerts', 'pushAlerts', 'soundEnabled', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(settingId) && isOwner(userId);
+      }
+
+      match /norms/{normCode} {
+        allow get: if isValidId(userId) && isValidId(normCode) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(normCode) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'code', 'description', 'value', 'unit', 'appliesTo', 'underReview', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'code', 'description', 'value', 'unit', 'appliesTo', 'underReview', 'updatedAt']) &&
+                         isValidNorm(incoming());
+        allow update: if isValidId(userId) && isValidId(normCode) && isValidNorm(incoming()) && isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().code == existing().code &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['description', 'value', 'unit', 'appliesTo', 'underReview', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(normCode) && isOwner(userId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(projectId) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'name', 'houseType', 'region', 'totalAreaM2', 'status', 'demoFlag', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'houseType', 'region', 'totalAreaM2', 'status', 'demoFlag', 'createdAt', 'updatedAt']) &&
+                         isValidProject(incoming());
+        allow update: if isValidId(userId) && isValidId(projectId) && isValidProject(incoming()) && isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'houseType', 'region', 'totalAreaM2', 'status', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+      }
+
+      match /estimates/{estimateId} {
+        allow get: if isValidId(userId) && isValidId(estimateId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(estimateId) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'name', 'version', 'mode', 'wallAreaM2', 'concreteVolumeM3', 'wastePct', 'brickThickness', 'concreteRoute', 'bagKg', 'lineCount', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'name', 'version', 'mode', 'wallAreaM2', 'concreteVolumeM3', 'wastePct', 'brickThickness', 'concreteRoute', 'bagKg', 'lineCount', 'notes', 'createdAt']) &&
+                         isValidEstimate(incoming());
+        allow update: if false; // Estimates are immutable versioned snapshots (N+1)
+        allow delete: if isValidId(userId) && isValidId(estimateId) && isOwner(userId);
+      }
+
+      match /tracking_stages/{stageId} {
+        allow get: if isValidId(userId) && isValidId(stageId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(stageId) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'stageCode', 'progressPct', 'status', 'plannedQty', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'stageCode', 'progressPct', 'status', 'evidenceNote', 'plannedQty', 'usedQty', 'eta', 'updatedAt']) &&
+                         (incoming().status != 'done' || ('evidenceNote' in incoming() && incoming().evidenceNote.size() >= 3)) &&
+                         isValidTrackingStage(incoming());
+        allow update: if isValidId(userId) && isValidId(stageId) && isValidTrackingStage(incoming()) && isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().stageCode == existing().stageCode &&
+                         (incoming().status != 'done' || ('evidenceNote' in incoming() && incoming().evidenceNote.size() >= 3)) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['progressPct', 'status', 'evidenceNote', 'plannedQty', 'usedQty', 'eta', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(stageId) && isOwner(userId);
+      }
+
+      match /events/{eventId} {
+        allow get: if isValidId(userId) && isValidId(eventId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(eventId) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'eventType', 'dateLabel', 'reminderLabel', 'soundEnabled', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'eventType', 'dateLabel', 'reminderLabel', 'soundEnabled', 'createdAt']) &&
+                         isValidCalendarEvent(incoming());
+        allow update: if isValidId(userId) && isValidId(eventId) && isValidCalendarEvent(incoming()) && isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'eventType', 'dateLabel', 'reminderLabel', 'soundEnabled']);
+        allow delete: if isValidId(userId) && isValidId(eventId) && isOwner(userId);
+      }
+
+      match /rfqs/{rfqId} {
+        allow get: if isValidId(userId) && isValidId(rfqId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(rfqId) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'lineItemId', 'materialName', 'category', 'buyQty', 'buyUnit', 'region', 'status', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'lineItemId', 'materialName', 'category', 'buyQty', 'buyUnit', 'region', 'status', 'quotedPriceUzs', 'createdAt']) &&
+                         isValidRfq(incoming());
+        allow update: if isValidId(userId) && isValidId(rfqId) && isValidRfq(incoming()) && isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'quotedPriceUzs']);
+        allow delete: if isValidId(userId) && isValidId(rfqId) && isOwner(userId);
+      }
+    }
+
+    // 6. RBAC Role Requests & Admin Approvals (zero self-verification!)
+    match /user_roles/{roleDocId} {
+      allow get: if isValidId(roleDocId) && (
+        (isSignedIn() && existing().userId == request.auth.uid) || isAdmin()
+      );
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      // Client role starts verified immediately; usta/seller/company ALWAYS start unverified with no rating
+      allow create: if isValidId(roleDocId) && isSignedIn() &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'role', 'status', 'tier', 'requestedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'role', 'status', 'tier', 'requestedAt']) &&
+                       isValidRoleRecord(incoming()) &&
+                       incoming().tier == 'standard' &&
+                       ((incoming().role == 'client' && incoming().status == 'verified') ||
+                        (incoming().role in ['usta', 'seller', 'company'] && incoming().status == 'unverified'));
+
+      // ONLY admin can approve/reject, change rating, or change tier
+      allow update: if isValidId(roleDocId) && isValidRoleRecord(incoming()) && isAdmin() &&
+                       incoming().userId == existing().userId &&
+                       incoming().role == existing().role &&
+                       incoming().requestedAt == existing().requestedAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rating', 'tier', 'approvedBy', 'approvedAt']);
+
+      allow delete: if isValidId(roleDocId) && isAdmin();
+    }
+
+    // 7. Marketplace Products (signed-in active list or seller own)
+    match /products/{productId} {
+      allow get: if isValidId(productId) && isSignedIn() &&
+                    (existing().status == 'active' || existing().sellerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+                     (existing().status == 'active' || existing().sellerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(productId) && isSignedIn() &&
+                       incoming().sellerId == request.auth.uid &&
+                       incoming().keys().hasAll(['sellerId', 'sellerName', 'name', 'category', 'region', 'unit', 'sourceLabel', 'status', 'demoFlag', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['sellerId', 'sellerName', 'name', 'category', 'region', 'unit', 'priceUzs', 'priceDate', 'validUntil', 'sourceLabel', 'stockNote', 'status', 'demoFlag', 'createdAt', 'updatedAt']) &&
+                       isValidProduct(incoming());
+      allow update: if isValidId(productId) && isValidProduct(incoming()) && isSignedIn() &&
+                       (existing().sellerId == request.auth.uid || isAdmin()) &&
+                       incoming().sellerId == existing().sellerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'region', 'unit', 'priceUzs', 'priceDate', 'validUntil', 'sourceLabel', 'stockNote', 'status', 'updatedAt']);
+      allow delete: if isValidId(productId) && isSignedIn() &&
+                       (existing().sellerId == request.auth.uid || isAdmin());
+    }
+
+    // 8. E'lonlar Job Board Listings
+    match /listings/{listingId} {
+      allow get: if isValidId(listingId) && isSignedIn() &&
+                    (existing().status == 'open' || existing().authorId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+                     (existing().status == 'open' || existing().authorId == request.auth.uid || isAdmin());
+      allow create: if isValidId(listingId) && isSignedIn() &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().keys().hasAll(['authorId', 'authorName', 'authorRole', 'listingType', 'title', 'description', 'region', 'budgetNote', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['authorId', 'authorName', 'authorRole', 'listingType', 'title', 'description', 'region', 'stageNeeded', 'budgetNote', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidListing(incoming());
+      allow update: if isValidId(listingId) && isValidListing(incoming()) && isSignedIn() &&
+                       (existing().authorId == request.auth.uid || isAdmin()) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'region', 'stageNeeded', 'budgetNote', 'status', 'updatedAt']);
+      allow delete: if isValidId(listingId) && isSignedIn() &&
+                       (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // 9. Platform Config (admin-only writes)
+    match /config/{configId} {
+      allow get: if isValidId(configId) && isSignedIn();
+      allow list: if false;
+      allow create, update: if isValidId(configId) && isValidPlatformConfig(incoming()) && isAdmin() &&
+                               incoming().keys().hasAll(['commissionPct', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['commissionPct', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}
